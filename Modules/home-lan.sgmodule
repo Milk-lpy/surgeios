@@ -5,11 +5,11 @@
 always-real-ip = %INSERT% home.lpy, *.home.lpy
 
 [Host]
-home.lpy = server:192.168.1.150
-*.home.lpy = server:192.168.1.150
+home.lpy = 192.168.1.150
+*.home.lpy = 192.168.1.150
 
 [Rule]
-DOMAIN-SUFFIX,home.lpy,DIRECT
+DOMAIN-SUFFIX,home.lpy,家里LAN
 
 [MITM]
 hostname = %INSERT% -home.lpy, -*.home.lpy
