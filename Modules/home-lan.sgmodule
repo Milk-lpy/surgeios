@@ -1,0 +1,15 @@
+#!name=Home LPY
+#!desc=家庭局域网域名解析与 HTTPS 直连
+
+[General]
+always-real-ip = %INSERT% home.lpy, *.home.lpy
+
+[Host]
+home.lpy = server:192.168.1.150
+*.home.lpy = server:192.168.1.150
+
+[Rule]
+DOMAIN-SUFFIX,home.lpy,DIRECT
+
+[MITM]
+hostname = %INSERT% -home.lpy, -*.home.lpy
