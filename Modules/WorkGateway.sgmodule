@@ -1,0 +1,11 @@
+#!name=公司专用分流
+#!desc=公司流量交给 .11 网关分流。主配置须有「公司网关」HTTP 代理，地址 192.168.1.11:7890。
+
+[General]
+always-real-ip = %APPEND% atrust.cqepc.edu.cn, auth.cqepc.edu.cn, zt.sec.com.cn
+
+[Rule]
+DOMAIN,atrust.cqepc.edu.cn,公司网关
+DOMAIN-KEYWORD,zt.sec.com.cn,公司网关
+DOMAIN-KEYWORD,iam.sec.com.cn,公司网关
+DOMAIN-KEYWORD,wis.seee.com.cn,公司网关
