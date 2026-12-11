@@ -1,5 +1,5 @@
-#!name=Surge Subscription Studio v3.4.2
-#!desc=v3.4.2 支持 Mihomo/Clash YAML，按节点数选择订阅响应。Surge 6.0 省略客户端指纹并保留节点。刷新失败时保留旧缓存。
+#!name=Surge Subscription Studio v3.4.3
+#!desc=v3.4.3 修复 Mihomo/Clash YAML 双引号转义，记录每次 UA 尝试并保留最近 3 天的日志。刷新失败时保留旧缓存。
 
 [General]
 force-http-engine-hosts = %APPEND% surge-converter.test

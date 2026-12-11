@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
 <meta name="color-scheme" content="light dark">
-<title>Subscription Studio v3.4.2 · Surge 6</title>
+<title>Subscription Studio v3.4.3 · Surge 6</title>
 <style>
 :root{
 color-scheme:light;--bg:#f4f6fb;--surface:#fff;--surface2:#f7f9fd;--text:#16213b;
@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .loglist{display:grid;gap:10px}.log-entry{border:1px solid var(--border);border-radius:14px;padding:14px 15px;background:var(--surface2)}
 .log-top{display:flex;align-items:center;gap:8px;min-width:0}.log-dot{height:9px;width:9px;border-radius:50%;background:var(--green);flex:none}.log-entry.error .log-dot{background:var(--red)}.log-entry.warning .log-dot{background:var(--orange)}
 .log-title{font-size:13px;font-weight:750}.log-time{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
-.log-meta{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5} .log-issues{margin-top:10px;border-top:1px solid var(--border);padding-top:6px}.log-issues summary{list-style:none;cursor:pointer;font-size:11px;font-weight:720;color:var(--accent);padding:8px 0}.log-issues summary::-webkit-details-marker{display:none}.log-issues summary:after{content:'⌄';padding-left:8px}.log-issues[open] summary:after{content:'⌃'}.log-issue{padding-top:6px;font-size:11px;color:var(--muted);line-height:1.5}
+.log-meta{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5} .log-issues{margin-top:10px;border-top:1px solid var(--border);padding-top:6px}.log-issues summary{list-style:none;cursor:pointer;font-size:11px;font-weight:720;color:var(--accent);padding:8px 0}.log-issues summary::-webkit-details-marker{display:none}.log-issues summary:after{content:'⌄';padding-left:8px}.log-issues[open] summary:after{content:'⌃'}.log-issue{padding-top:6px;font-size:11px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}.log-issue strong{color:var(--text)}.log-issue .attempt-error{color:var(--red)}
 .toast{position:fixed;z-index:15;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;padding:11px 16px;max-width:calc(100vw - 32px);background:#17223a;color:#fff;font-size:12px;font-weight:650;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:opacity .2s,transform .2s;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){.app{padding:15px 15px max(38px,env(safe-area-inset-bottom))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric.first{grid-column:span 2}.hero{padding:24px;border-radius:23px;min-height:195px;display:block}.hero h1{font-size:28px}.hero-actions{margin-top:23px}.two{grid-template-columns:1fr}.panel{padding:18px;border-radius:19px}.node-list{grid-template-columns:1fr}.top{margin:6px 0 18px}.brand-name{font-size:14px}.status{font-size:11px;max-width:45%}.metric{min-height:87px;padding:15px}.metric .value{font-size:28px}.metric .label{margin-top:8px}.tabs{width:100%}.tab{flex:1;min-width:0;padding:11px 6px}.logtools{gap:6px}.logtools .btn{padding-left:11px;padding-right:11px}}
@@ -79,7 +79,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <body>
 <main class="app">
 <header class="top">
-<div class="brand"><div class="brand-icon">S</div><div><div class="brand-name">Subscription Studio</div><div class="brand-sub">SURGE 6 · v3.4.2</div></div></div>
+<div class="brand"><div class="brand-icon">S</div><div><div class="brand-name">Subscription Studio</div><div class="brand-sub">SURGE 6 · v3.4.3</div></div></div>
 <div id="status" class="status off"><span class="dot"></span><span id="statusText">读取中</span></div>
 </header>
 <section class="hero">
@@ -129,7 +129,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id="nodesList" class="node-list"></div>
 </section>
 <section id="view-logs" class="panel" hidden>
-<div class="panel-head"><h2>运行日志</h2><span id="logTotal" class="mini">0 条</span></div>
+<div class="panel-head"><h2>运行日志</h2><span id="logTotal" class="mini">最近 3 天 · 0 条</span></div>
 <div class="logtools">
 <select id="logFilter" class="select" aria-label="日志筛选"><option value="all">全部事件</option><option value="error">失败</option><option value="success">成功</option><option value="warning">缓存回退</option></select>
 <button id="copyLogs" class="btn">复制日志</button><button id="clearLogs" class="btn btn-danger">清空</button>
@@ -146,6 +146,8 @@ const POLICY="✈️ 我的节点 = select, policy-path="+SUB+", update-interval
 let nodes=[],logs=[],nodeType="all",configured=false,lastState=null,timer=0,activeTab="overview";
 const LOG_TITLE={refresh_ok:"订阅刷新成功",refresh_partial:"更新完成（已跳过节点）",refresh_error:"订阅刷新失败",cache_used:"已使用旧缓存",source_saved:"已保存订阅",source_removed:"已移除订阅",source_error:"订阅地址无效",compatibility_changed:"已切换 Surge 版本",conversion_mode_changed:"已切换转换策略"};
 const ISSUE_TITLE={network:"网络请求失败",http_status:"订阅接口异常",not_configured:"订阅未配置",empty_response:"订阅内容为空",conversion:"节点转换失败",format:"订阅格式异常"};
+const FORMAT_TITLE={yaml:"Mihomo / Clash YAML",uri:"URI",base64:"Base64",surge:"Surge 原生",html:"HTML",json:"JSON",empty:"空响应",unknown:"未知格式"};
+const uaTitle=ua=>ua==="default"?"默认请求":ua;
 async function req(path,options){const response=await fetch(path,Object.assign({cache:"no-store"},options||{}));const data=await response.json();if(!response.ok){const e=new Error(data.error||("HTTP "+response.status));e.info=data;throw e}return data}
 function toast(text){const e=$("toast");e.textContent=text;e.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>e.classList.remove("show"),2200)}
 async function copy(text){try{if(!text)throw Error("内容为空");if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text)}else throw Error("fallback")}catch(_){const e=$("clip");e.value=text;e.focus();e.select();if(!document.execCommand("copy")){toast("复制失败");return}}toast("已复制")}
@@ -166,10 +168,10 @@ issues.forEach(item=>{const row=document.createElement("div");row.className="iss
 }
 function paint(state){lastState=state;for(const key of ["total","ss","anytls","vless","other"])$(key).textContent=Number(state[key]||0).toLocaleString("zh-CN");configured=!!state.source_configured;const old=state.has_cache;if(state.last_attempt_failed)setStatus("warn",old?"使用旧缓存":"刷新失败");else if(state.partial)setStatus("warn","已跳过 "+Number(state.skipped||0)+" 条");else if(old)setStatus("","订阅正常");else if(configured)setStatus("off","尚未刷新");else setStatus("off","未配置");$("lastSync").textContent=(state.time?"更新于 "+time(state.time):"尚无更新记录")+(state.partial?" · 跳过 "+Number(state.skipped||0)+" 条":"");$("updated").textContent=state.time?time(state.time):"未更新";paintSource(state);showIssues(state)}
 function paintSource(state){
-const format={yaml:"Mihomo / Clash YAML",uri:"URI",base64:"Base64",surge:"Surge 原生"}[state.source_format];
+const format=FORMAT_TITLE[state.source_format];
 const label=$("selectedSource");
 label.hidden=!(format&&state.source_ua);
-label.textContent=label.hidden?"":"缓存来源 "+format+" · "+(state.source_ua==="default"?"默认请求":state.source_ua);
+label.textContent=label.hidden?"":"缓存来源 "+format+" · "+uaTitle(state.source_ua);
 }
 async function status(){const s=await req("/api/status?ts="+Date.now());paint(s);return s}
 function hostOf(summary){if(!summary)return"未配置";const m=String(summary).match(/^https?:\/\/([^/?#]+)/i);return m?m[1]:"已配置"}
@@ -178,10 +180,106 @@ async function source(){const s=await req("/api/source?ts="+Date.now());configur
 function proxyNodes(text){const result=[];text.split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(.+?)\s*=\s*(ss|anytls|vless|trojan|vmess|hysteria2|tuic-v5|tuic|socks5|socks5-tls|http|https|snell|masque|wireguard|tailscale|ssh|trust-tunnel)\s*,\s*([^,]+)\s*,\s*([^,]+)/i);if(m)result.push({name:m[1].trim(),type:m[2].toLowerCase(),host:m[3].trim(),port:m[4].trim()})});return result}
 async function fetchNodes(){const r=await fetch("/api/output?ts="+Date.now(),{cache:"no-store"});nodes=r.ok?proxyNodes(await r.text()):[];renderNodes()}
 function renderNodes(){const q=$("search").value.trim().toLowerCase(),picked=nodes.filter(n=>(nodeType==="all"||n.type===nodeType||(nodeType==="tuic"&&n.type.indexOf("tuic")===0))&&(!q||(n.name+" "+n.host).toLowerCase().includes(q)));$("nodeCount").textContent=picked.length+" / "+nodes.length;const container=$("nodesList");container.replaceChildren();if(!picked.length){const empty=document.createElement("div");empty.className="empty";empty.style.gridColumn="1/-1";empty.textContent=nodes.length?"没有匹配的节点":"暂无节点";container.appendChild(empty);return}const fragment=document.createDocumentFragment();picked.forEach(node=>{const row=document.createElement("div");row.className="node";const mark=document.createElement("div");mark.className="node-mark";mark.textContent=node.type==="anytls"?"AT":node.type==="hysteria2"?"HY":node.type.slice(0,2).toUpperCase();const main=document.createElement("div");main.className="node-main";const name=document.createElement("div");name.className="node-name";name.textContent=node.name;const address=document.createElement("div");address.className="node-address";address.textContent=node.host+":"+node.port;main.append(name,address);const tag=document.createElement("span");tag.className="tag";tag.textContent=node.type;row.append(mark,main,tag);fragment.appendChild(row)});container.appendChild(fragment)}
-async function fetchLogs(){const data=await req("/api/logs?ts="+Date.now());logs=Array.isArray(data.entries)?data.entries:[];$("logsBadge").textContent=logs.length;$("logTotal").textContent=logs.length+" 条";renderLogs()}
+async function fetchLogs(){const data=await req("/api/logs?ts="+Date.now());logs=Array.isArray(data.entries)?data.entries:[];$("logsBadge").textContent=logs.length;$("logTotal").textContent="最近 3 天 · "+logs.length+" 条";renderLogs()}
 function logTitle(item){return LOG_TITLE[item.action]||"运行事件"}
-function logInfo(item){const bits=[];if(item.mode==="policy")bits.push("自动更新");else if(item.mode==="manual")bits.push("手动刷新");if(Number.isFinite(item.total))bits.push(item.total+" 个节点");if(Number.isFinite(item.failed))bits.push(item.failed+" 条失败");if(Number.isFinite(item.skipped))bits.push(item.skipped+" 条跳过");if(Number.isFinite(item.elapsed))bits.push(item.elapsed+" ms");if(item.http_status)bits.push("HTTP "+item.http_status);if(item.issue_type&&ISSUE_TITLE[item.issue_type])bits.push(ISSUE_TITLE[item.issue_type]);return bits.join(" · ")}
-function renderLogs(){const filter=$("logFilter").value;const items=logs.slice().reverse().filter(x=>filter==="all"||(filter==="error"&&x.level==="error")||(filter==="warning"&&x.level==="warning")||(filter==="success"&&(x.action==="refresh_ok"||x.action==="source_saved")));const root=$("logList");root.replaceChildren();if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=logs.length?"没有匹配的日志":"暂无日志";root.appendChild(empty);return}const fragment=document.createDocumentFragment();items.forEach(item=>{const row=document.createElement("div");row.className="log-entry "+(item.level||"info");const head=document.createElement("div");head.className="log-top";const dot=document.createElement("i");dot.className="log-dot";const title=document.createElement("span");title.className="log-title";title.textContent=logTitle(item);const tm=document.createElement("time");tm.className="log-time";tm.textContent=time(item.time);head.append(dot,title,tm);row.appendChild(head);const inf=logInfo(item);if(inf){const meta=document.createElement("div");meta.className="log-meta";meta.textContent=inf;row.appendChild(meta)}if(Array.isArray(item.issues)&&item.issues.length){const details=document.createElement("details");details.className="log-issues";const summary=document.createElement("summary");summary.textContent="查看 "+item.issues.length+" 条详情";details.appendChild(summary);item.issues.forEach(issue=>{const d=document.createElement("div");d.className="log-issue";d.textContent="第 "+Number(issue.index||0)+" 行 · "+String(issue.protocol||"unknown")+" · "+String(issue.reason||"格式异常");details.appendChild(d)});row.appendChild(details)}fragment.appendChild(row)});root.appendChild(fragment)}
+function logCounts(item){
+  if(!Number.isFinite(item.total))return "";
+  const protocols=Object.entries(item.protocols||{}).map(([name,count])=>name.toUpperCase()+" "+count);
+  return item.total+" 个节点"+(protocols.length?"（"+protocols.join(" / ")+"）":"");
+}
+function logInfo(item){
+  const bits=[];
+  if(item.mode==="policy")bits.push("自动更新");else if(item.mode==="manual")bits.push("手动刷新");
+  if(item.source_ua)bits.push("选中 "+uaTitle(item.source_ua));
+  if(item.source_format)bits.push(FORMAT_TITLE[item.source_format]);
+  bits.push(logCounts(item));
+  if(Number.isFinite(item.failed))bits.push(item.failed+" 条失败");
+  if(Number.isFinite(item.skipped))bits.push(item.skipped+" 条跳过");
+  if(Number.isFinite(item.elapsed))bits.push(item.elapsed+" ms");
+  if(item.http_status)bits.push("HTTP "+item.http_status);
+  if(item.issue_type)bits.push(ISSUE_TITLE[item.issue_type]);
+  if(item.attempts?.length===0&&item.error)bits.push(item.error);
+  return bits.filter(Boolean).join(" · ");
+}
+function logDetails(title){
+  const details=document.createElement("details");
+  details.className="log-issues";
+  const summary=document.createElement("summary");
+  summary.textContent=title;
+  details.appendChild(summary);
+  return details;
+}
+function logAttempt(item){
+  const row=document.createElement("div");
+  row.className="log-issue";
+  const title=document.createElement("strong");
+  title.textContent=uaTitle(item.ua);
+  const bits=[item.http_status?"HTTP "+item.http_status:"无 HTTP 响应",item.bytes.toLocaleString("zh-CN")+" B",
+    FORMAT_TITLE[item.format],item.elapsed+" ms",logCounts(item)];
+  row.append(title," · "+bits.filter(Boolean).join(" · "));
+  if(item.error){
+    const error=document.createElement("div");
+    error.className="attempt-error";
+    error.textContent=item.error;
+    row.appendChild(error);
+  }
+  return row;
+}
+function renderLogs(){
+  const filter=$("logFilter").value;
+  const items=logs.slice().reverse().filter(x=>filter==="all"||filter===x.level||
+    (filter==="success"&&(x.action==="refresh_ok"||x.action==="source_saved")));
+  const root=$("logList");
+  root.replaceChildren();
+  if(!items.length){
+    const empty=document.createElement("div");
+    empty.className="empty";
+    empty.textContent=logs.length?"没有匹配的日志":"暂无日志";
+    root.appendChild(empty);
+    return;
+  }
+  const fragment=document.createDocumentFragment();
+  items.forEach(item=>{
+    const row=document.createElement("div");
+    row.className="log-entry "+(item.level||"info");
+    const head=document.createElement("div");
+    head.className="log-top";
+    const dot=document.createElement("i");
+    dot.className="log-dot";
+    const title=document.createElement("span");
+    title.className="log-title";
+    title.textContent=logTitle(item);
+    const tm=document.createElement("time");
+    tm.className="log-time";
+    tm.textContent=time(item.time);
+    head.append(dot,title,tm);
+    row.appendChild(head);
+    const inf=logInfo(item);
+    if(inf){
+      const meta=document.createElement("div");
+      meta.className="log-meta";
+      meta.textContent=inf;
+      row.appendChild(meta);
+    }
+    if(item.attempts?.length){
+      const details=logDetails("查看 "+item.attempts.length+" 次 UA 尝试");
+      item.attempts.forEach(attempt=>details.appendChild(logAttempt(attempt)));
+      row.appendChild(details);
+    }
+    if(item.issues?.length){
+      const details=logDetails("查看 "+item.issues.length+" 条节点问题");
+      item.issues.forEach(issue=>{
+        const line=document.createElement("div");
+        line.className="log-issue";
+        line.textContent="第 "+issue.index+" 行 · "+issue.protocol+" · "+issue.reason;
+        details.appendChild(line);
+      });
+      row.appendChild(details);
+    }
+    fragment.appendChild(row);
+  });
+  root.appendChild(fragment);
+}
 async function refresh(){if(!configured){toast("请先保存订阅");setTab("overview");return}const btn=$("refresh");btn.disabled=true;btn.textContent="刷新中…";try{const s=await req("/api/convert",{method:"POST"});paint(s);await Promise.all([fetchNodes(),fetchLogs()]);toast(s.partial?"更新完成，跳过 "+s.skipped+" 条节点":"订阅已更新")}catch(e){if(e.info)paint(e.info);else await status().catch(()=>{});await fetchLogs().catch(()=>{});toast("刷新失败，已保留缓存");if(lastState&&lastState.last_attempt_failed)setTab("overview")}finally{btn.disabled=false;btn.textContent="↻ 刷新订阅"}}
 $("compatibility").addEventListener("change",async()=>{const e=$("compatibility");e.disabled=true;try{await req("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({compatibility:e.value})});await Promise.all([status(),fetchLogs()]);toast("已切换版本，重新刷新订阅")}catch(err){await settings().catch(()=>{});toast("切换失败")}finally{e.disabled=false}});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
@@ -195,7 +293,7 @@ $("copyPolicy").addEventListener("click",()=>copy(POLICY));
 $("openLogs").addEventListener("click",()=>setTab("logs"));
 $("saveSource").addEventListener("click",async()=>{const input=$("sourceInput"),url=input.value.trim();if(!url){toast("请粘贴订阅地址");return}const btn=$("saveSource");btn.disabled=true;try{await req("/api/source",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});input.value="";await Promise.all([source(),status(),fetchLogs()]);toast("已保存订阅")}catch(e){toast("保存失败，请检查链接")}finally{btn.disabled=false}});
 $("removeSource").addEventListener("click",async()=>{if(!configured)return;if(!confirm("移除原始订阅？已转换的节点缓存会保留。"))return;try{await req("/api/source",{method:"DELETE"});await Promise.all([source(),status(),fetchLogs()]);toast("订阅已移除")}catch(e){toast("移除失败")}});
-$("copyLogs").addEventListener("click",async()=>{if(!logs.length){toast("暂无日志");return}await copy(JSON.stringify({version:"3.4.2",exported_at:new Date().toISOString(),entries:logs},null,2))});
+$("copyLogs").addEventListener("click",async()=>{if(!logs.length){toast("暂无日志");return}await copy(JSON.stringify({version:"3.4.3",exported_at:new Date().toISOString(),entries:logs},null,2))});
 $("clearLogs").addEventListener("click",async()=>{if(!logs.length){toast("暂无日志");return}if(!confirm("清空所有运行日志？"))return;try{await req("/api/logs",{method:"DELETE"});await fetchLogs();toast("日志已清空")}catch(e){toast("清空失败")}});
 Promise.all([source(),status(),fetchNodes(),fetchLogs(),settings()]).catch(()=>toast("读取状态失败"));
 </script>

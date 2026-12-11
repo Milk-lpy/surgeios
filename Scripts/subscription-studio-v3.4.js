@@ -1,4 +1,4 @@
-// Surge Subscription Studio v3.4.2 — Surge 6 multi-protocol conversion
+// Surge Subscription Studio v3.4.3 — Surge 6 multi-protocol conversion
 (function(){'use strict';
 var KS='surge-subconverter-source-url-v1',KO='surge-subconverter-output-v1',KT='surge-subconverter-status-v1',KU='surge-subconverter-ui-v3.4',KF='surge-subconverter-failure-v1',KL='surge-subconverter-logs-v1',KC='surge-subconverter-compat-v1',KM='surge-subconverter-mode-v1';
 var UI='https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Web/subscription-studio-v3.4.html';
@@ -8,12 +8,13 @@ function utf8(b){var o='',i=0,b1,b2,b3,b4,cp;while(i<b.length){b1=b[i++];if(b1<1
 function b64(s){return utf8(bb(s))}
 function clean(s){return String(s||'').replace(/^\uFEFF/,'').trim()}
 function has(s){return /(^|\r?\n)\s*(ss|anytls|vless|trojan|trojan-go|hy2|hysteria2|tuic|vmess):\/\//i.test(String(s||''))}
-function nativeLine(s){return /^\s*[^#;\[\]\r\n=]+\s*=\s*(ss|anytls|vless|trojan|vmess|hysteria2|tuic|tuic-v5|http|https|socks5|socks5-tls|snell|masque|wireguard|tailscale|ssh|trust-tunnel)\s*,/i.test(String(s||''))}
+var nativeProtocol=/^(ss|anytls|vless|trojan|vmess|hysteria2|tuic|tuic-v5|http|https|socks5|socks5-tls|snell|masque|wireguard|tailscale|ssh|trust-tunnel)$/i;
+function nativeLine(s){var m=String(s||'').match(/^\s*[^#;\[\]\r\n=]+\s*=\s*([a-z0-9-]+)\s*,/i);return !!m&&nativeProtocol.test(m[1])}
 function nativeLines(s){return String(s||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(nativeLine)}
 function looksB64(s){var t=clean(s).replace(/\s+/g,'');return t.length>=24&&t.length%4!==1&&/^[A-Za-z0-9+\/_=-]+$/.test(t)}
 var yamlProxies=/^(?:proxies|"proxies"|'proxies')[ \t]*:/m;
 function kind(s){var t=clean(s),h=t.slice(0,512);if(!t)return'empty';if(yamlProxies.test(t))return'yaml';if(has(t))return'uri';if(nativeLines(t).length)return'surge';if(/^<!doctype\s+html|^<html(?:\s|>)/i.test(t)||/<html(?:\s|>)/i.test(h))return'html';if(/^[\[{]/.test(t)){try{JSON.parse(t);return'json'}catch(_){}}if(/^(proxy-providers|mixed-port|socks-port|allow-lan|mode|rules)[ \t]*:/mi.test(t))return'yaml';if(looksB64(t))return'base64';return'unknown'}
-function decodeSubscription(s,format){var raw=clean(s),k=format||kind(raw),d,dk;if(k==='uri'||k==='surge'||k==='yaml')return raw;if(k==='base64'){try{d=clean(b64(raw))}catch(_){throw Error('订阅内容看起来像 Base64，但解码失败')}dk=kind(d);if(dk==='uri'||dk==='surge'||dk==='yaml')return d;if(dk==='html')throw Error('Base64 解码后得到 HTML，不是节点订阅');if(dk==='json')throw Error('Base64 解码后得到 JSON，当前不支持 Clash/JSON');throw Error('Base64 解码后未发现可识别的代理节点')}if(k==='html')throw Error('订阅接口返回 HTML，可能是登录页、WAF 或验证页');if(k==='json')throw Error('订阅接口返回 JSON，当前不支持 Clash/JSON');if(k==='empty')throw Error('订阅接口返回空内容');throw Error('无法识别订阅格式')}
+function decodeSubscription(s,format){var raw=clean(s),k=format||kind(raw),d,dk;if(k==='uri'||k==='surge'||k==='yaml')return raw;if(k==='base64'){try{d=clean(b64(raw))}catch(_){throw subscriptionError('订阅内容看起来像 Base64，但解码失败')}dk=kind(d);if(dk==='uri'||dk==='surge'||dk==='yaml')return d;if(dk==='html')throw subscriptionError('Base64 解码后得到 HTML，不是节点订阅');if(dk==='json')throw subscriptionError('Base64 解码后得到 JSON，当前不支持 Clash/JSON');throw subscriptionError('Base64 解码后未发现可识别的代理节点')}if(k==='html')throw subscriptionError('订阅接口返回 HTML，可能是登录页、WAF 或验证页');if(k==='json')throw subscriptionError('订阅接口返回 JSON，当前不支持 Clash/JSON');if(k==='empty')throw subscriptionError('订阅接口返回空内容');throw subscriptionError('无法识别订阅格式')}
 
 // Only the scalar, sequence and mapping forms used in Mihomo's proxies section.
 var yamlDash=/^-(?: +|$)/;
@@ -35,11 +36,11 @@ function yamlParts(text, flow) {
     if(/\s/.test(c)||(valueStart&&c==='-'&&next===' '))continue;
     if(valueStart&&(c==='"'||c==="'")){quote=c;valueStart=false;continue}
     if(flow&&(c==='{'||c==='['))closes.push(c==='{'?'}':']');
-    if(flow&&(c==='}'||c===']')&&closes.pop()!==c)throw Error('YAML/Clash 流式括号不匹配');
+    if(flow&&(c==='}'||c===']')&&closes.pop()!==c)throw subscriptionError('YAML/Clash 流式括号不匹配');
     if(flow&&c===','&&!closes.length){parts.push(text.slice(start,i).trim());start=i+1}
     valueStart=c==='{'||c==='['||c===','||(c===':'&&/[\s"'[{]/.test(next||''));
   }
-  if(quote||closes.length)throw Error('YAML/Clash 流式括号或引号未闭合');
+  if(quote||closes.length)throw subscriptionError('YAML/Clash 流式括号或引号未闭合');
   return flow?parts.concat(text.slice(start).trim()):text.trimEnd();
 }
 
@@ -49,39 +50,54 @@ function yamlPair(text, flow) {
   return [yamlValue(match[1]),text.slice(match[0].length).trim()];
 }
 
+// YAML 1.2.2 §5.7 double-quoted escapes.
+var yamlEscapes={'0':'\0',a:'\x07',b:'\b',t:'\t','\t':'\t',n:'\n',v:'\v',f:'\f',r:'\r',
+  e:'\x1b',' ':' ','"':'"','/':'/','\\':'\\',_:'\u00a0',N:'\u0085',L:'\u2028',P:'\u2029'};
+
+function yamlDoubleQuoted(text) {
+  var message='YAML/Clash 双引号字符串格式有误';
+  if(!/^"(?:[^"\\\x00-\x08\x0a-\x1f]|\\[^\r\n])*"$/.test(text))throw subscriptionError(message);
+  return text.slice(1,-1).replace(/\\(?:x[\da-fA-F]{2}|u[\da-fA-F]{4}|U[\da-fA-F]{8}|[\s\S])/g,function(escape){
+    var code=escape[1];
+    if(escape.length>2){
+      var point=parseInt(escape.slice(2),16);
+      if(point<=0x10ffff)return String.fromCodePoint(point);
+    }else if(Object.prototype.hasOwnProperty.call(yamlEscapes,code))return yamlEscapes[code];
+    throw subscriptionError(message);
+  });
+}
+
 function yamlValue(text) {
   var first=text[0], last=text.slice(-1);
-  if(first==='"'){
-    try{return JSON.parse(text)}catch(_){throw Error('YAML/Clash 双引号字符串格式有误')}
-  }
+  if(first==='"')return yamlDoubleQuoted(text);
   if(first==="'"){
-    if(!/^'(?:''|[^'])*'$/.test(text))throw Error('YAML/Clash 单引号字符串格式有误');
+    if(!/^'(?:''|[^'])*'$/.test(text))throw subscriptionError('YAML/Clash 单引号字符串格式有误');
     return text.slice(1,-1).replace(/''/g,"'");
   }
   if(first==='{'||first==='['){
-    if(last!==(first==='{'?'}':']'))throw Error('YAML/Clash 流式括号未闭合');
+    if(last!==(first==='{'?'}':']'))throw subscriptionError('YAML/Clash 流式括号未闭合');
     var items=yamlParts(text.slice(1,-1),true);
     if(items[items.length-1]==='')items.pop();
     if(first==='[')return items.map(yamlValue);
     var fields=Object.create(null);
     items.forEach(function(item){
       var pair=yamlPair(item,true);
-      if(!pair)throw Error('YAML/Clash 流式映射格式有误');
+      if(!pair)throw subscriptionError('YAML/Clash 流式映射格式有误');
       fields[pair[0]]=yamlValue(pair[1]);
     });
     return fields;
   }
-  if(/^[&*!|>]/.test(text)||text==='<<')throw Error('YAML/Clash 暂不支持锚点、别名、标签或多行标量');
+  if(/^[&*!|>]/.test(text)||text==='<<')throw subscriptionError('YAML/Clash 暂不支持锚点、别名、标签或多行标量');
   return text; // Keep passwords and numeric-looking short IDs as written.
 }
 
 function yamlProxyRows(text) {
   var source=text.split(/\r?\n/), header=source.findIndex(function(l){return yamlProxies.test(l)});
-  if(header<0)throw Error('YAML/Clash 配置缺少顶层 proxies 段');
+  if(header<0)throw subscriptionError('YAML/Clash 配置缺少顶层 proxies 段');
   var inline=yamlParts(source[header].replace(yamlProxies,''),false).trim();
   if(inline){
     var entries=yamlValue(inline);
-    if(!Array.isArray(entries))throw Error('YAML/Clash proxies 必须为列表');
+    if(!Array.isArray(entries))throw subscriptionError('YAML/Clash proxies 必须为列表');
     return entries.map(function(value){return {value:value,index:header+1}});
   }
 
@@ -109,7 +125,7 @@ function yamlProxyRows(text) {
     var fields=Object.create(null);
     while(first||(lines[at]&&lines[at].indent===indent&&!yamlDash.test(lines[at].text))){
       var pair=yamlPair(first||lines[at++].text,false);
-      if(!pair)throw Error('YAML/Clash 块式映射格式有误');
+      if(!pair)throw subscriptionError('YAML/Clash 块式映射格式有误');
       first='';
       var next=lines[at], value=pair[1];
       if(value)fields[pair[0]]=yamlValue(value);
@@ -121,7 +137,7 @@ function yamlProxyRows(text) {
     return fields;
   }
   var rows=sequence(lines[0].indent);
-  if(at!==lines.length)throw Error('YAML/Clash proxies 列表缩进有误');
+  if(at!==lines.length)throw subscriptionError('YAML/Clash proxies 列表缩进有误');
   return rows;
 }
 function frag(u){var i=u.indexOf('#');return i<0?{body:u,name:''}:{body:u.slice(0,i),name:du(u.slice(i+1))}}
@@ -214,13 +230,19 @@ function parseYamlProxy(node, index) {
   return mkNode(type,name,endpoint.host,endpoint.port,args);
 }
 
-function lineProtocol(s){var m=String(s||'').match(/^([a-z][a-z0-9+.-]*):\/\//i)||String(s||'').match(/=\s*([a-z][a-z0-9-]*)\s*,/i);return m?m[1].toLowerCase():'unknown'}
+function knownProtocol(type){
+  return nativeProtocol.test(type)||/^(trojan-go|hy2)$/.test(type)?type:'unknown';
+}
+function lineProtocol(s){var m=s.match(/^([a-z][a-z0-9+.-]*):\/\//i)||s.match(/=\s*([a-z][a-z0-9-]*)\s*,/i);return m?knownProtocol(m[1].toLowerCase()):'unknown'}
+// Only errors built from fixed messages and validated metadata may reach the logs.
+function subscriptionError(message){var error=Error(message);error.logSafe=true;return error}
+function safeError(e){return e&&e.logSafe?e:subscriptionError('订阅处理时发生内部错误')}
 function safeReason(e){var m=String(e&&e.message||e||'');if(/host\/port|missing port|invalid IPv6|IPv6 host|地址|端口/.test(m))return'服务器地址或端口格式不正确';if(/SS credential|SS URI|SS password|AnyTLS URI/.test(m))return'用户信息或分享链接编码有误';if(/Base64|base64/.test(m))return'Base64 编码格式有误';if(/不支持的 fp 指纹|指纹标识|fp 和 client-fingerprint/.test(m))return'无法识别或冲突的 fp 指纹';if(/没有 TLS 的节点无法设置 fp/.test(m))return'无 TLS 节点不能设置 fp';if(/Shadowsocks 插件|SS 插件/.test(m))return'Shadowsocks 插件参数未映射';if(/HY2 混淆/.test(m))return'不支持的 HY2 混淆参数';if(/fp 指纹|客户端指纹/.test(m))return'fp 客户端指纹要求未适配';if(/XHTTP extra/.test(m))return'XHTTP extra 扩展参数未适配';if(/gRPC 需要 TLS/.test(m))return'VLESS gRPC 需要 TLS/REALITY';if(/不支持的传输类型/.test(m))return'不支持的传输类型';if(/REALITY|Vision/.test(m))return'安全层或 Vision 参数不完整';if(/不支持|unsupported|未映射|拒绝|无法安全/.test(m))return'存在暂不支持的协议参数';return'节点格式不符合要求'}
-function convertText(text){
-var format=kind(text),body=decodeSubscription(text,format),
+function convertText(text,format=kind(text)){
+var body=decodeSubscription(text,format),
 yaml=format==='yaml'||(format==='base64'&&kind(body)==='yaml'),
 ls=yaml?yamlProxyRows(body):body.split(/\r?\n/),out=[],er=[],seen=Object.create(null),
-cnt={ss:0,anytls:0,vless:0,trojan:0,other:0,ignored:0},
+protocols=Object.create(null),ignored=0,
 hasSection=!yaml&&/^\s*\[[^\]]+\]/m.test(body),inProxy=false;
 ls.forEach(function(raw,i){
  var l=yaml?'':raw.trim(),it,m,n,b,k;
@@ -238,30 +260,68 @@ ls.forEach(function(raw,i){
   else if(/^vmess:\/\//i.test(l))it=parseVMess(l,i+1);
   else if(nativeLine(l)){m=l.match(/^\s*(.+?)\s*=\s*([a-z0-9-]+)\s*,/i);it={name:safeName(m[1],'Node-'+i),protocol:m[2].toLowerCase(),line:l}}
   else if(/^[a-z][\w+.-]*:\/\//i.test(l)||/^[^=]+\s*=\s*[a-z][\w-]*\s*,/i.test(l))throw Error('不支持的节点类型，拒绝静默丢弃');
-  else{cnt.ignored++;return}
+  else{ignored++;return}
   b=safeName(it.name,'Node-'+i);n=b;k=2;
   while(seen[n])n=b+' #'+k++;
   seen[n]=1;
   if(n!==it.name)it.line=n+' = '+it.line.slice(it.line.indexOf('=')+1).trim();
   out.push(it.line);
-  cnt[cnt[it.protocol]===undefined?'other':it.protocol]++;
+  protocols[it.protocol]=(protocols[it.protocol]||0)+1;
  }catch(e){
   var protocol=yaml?yamlProtocol(raw.value):lineProtocol(l);
   er.push({index:yaml?raw.index:i+1,protocol:protocol,reason:safeReason(e)});
  }
 });
-if(er.length){var ex=Error('有 '+er.length+' 条节点无法安全转换；首个失败：第 '+er[0].index+' 行（'+er[0].protocol+'），'+er[0].reason+'。已保留旧缓存。');ex.errors=er;throw ex}
-if(!out.length)throw Error('没有可用节点，拒绝用空订阅覆盖已有缓存');
-return{output:out.join('\n'),total:out.length,ss:cnt.ss,anytls:cnt.anytls,vless:cnt.vless,
-other:out.length-cnt.ss-cnt.anytls-cnt.vless,ignored:cnt.ignored,failed:0,errors:[],
+if(er.length){var ex=subscriptionError('有 '+er.length+' 条节点无法安全转换；首个失败：第 '+er[0].index+' 行（'+er[0].protocol+'），'+er[0].reason+'。已保留旧缓存。');ex.errors=er;throw ex}
+if(!out.length)throw subscriptionError('没有可用节点，拒绝用空订阅覆盖已有缓存');
+var ss=protocols.ss||0,anytls=protocols.anytls||0,vless=protocols.vless||0;
+return{output:out.join('\n'),total:out.length,ss:ss,anytls:anytls,vless:vless,protocols:protocols,
+other:out.length-ss-anytls-vless,ignored:ignored,failed:0,errors:[],
 skipped:0,skippedIssues:[],sourceFormat:format};
 }
 function maskSourceUrl(s){var t=String(s||'').trim(),m=t.match(/^(https?):\/\/([^/?#]+)/i);if(!m)return'';var host=m[2];if(host.indexOf('@')>=0)host=host.slice(host.lastIndexOf('@')+1);return m[1].toLowerCase()+'://'+host+(t.length>m[0].length?'/••• （路径、查询参数已隐藏）':'')}
 function parseSourceBody(body){var r=String(body||'').trim(),u='';if(!r)throw Error('请输入原订阅 URL');try{var o=JSON.parse(r);u=String(o&&o.url||'').trim()}catch(_){u=r}if(!/^https?:\/\//i.test(u))throw Error('原订阅必须是 HTTP 或 HTTPS URL');if(u.length>8192)throw Error('原订阅 URL 过长');return u}
 function src(){return String($persistentStore.read(KS)||'').trim()}
-// Only store whitelisted fields. Never persist source URL, headers, proxy hostnames or credentials.
-function readLogs(){try{var x=JSON.parse($persistentStore.read(KL)||'[]');return Array.isArray(x)?x.slice(-80):[]}catch(_){return[]}}
-function logEvent(action,mode,details){try{var d=details||{},rec={time:new Date().toISOString(),action:String(action||'unknown'),level:/error|failed/.test(action)?'error':/cache_used|refresh_partial/.test(action)?'warning':'info',mode:mode==='policy'?'policy':mode==='manual'?'manual':'settings'};if(Number.isFinite(d.elapsed))rec.elapsed=Math.min(60000,Math.max(0,Math.round(d.elapsed)));if(Number.isFinite(d.total))rec.total=Math.max(0,Math.round(d.total));if(Number.isFinite(d.failed))rec.failed=Math.max(0,Math.round(d.failed));if(Number.isFinite(d.skipped))rec.skipped=Math.max(0,Math.round(d.skipped));if(Number.isFinite(d.http_status))rec.http_status=Math.min(599,Math.max(100,Math.round(d.http_status)));if(typeof d.issue_type==='string'&&/^[a-z_-]{1,30}$/.test(d.issue_type))rec.issue_type=d.issue_type;if(Array.isArray(d.issues))rec.issues=d.issues.slice(0,40).map(function(it){return{index:Math.max(0,Number(it.index)||0),protocol:/^[a-z0-9-]{1,20}$/i.test(it.protocol)?it.protocol:'unknown',reason:String(it.reason||'节点格式异常').slice(0,70)}});var rows=readLogs();rows.push(rec);while(rows.length>80||JSON.stringify(rows).length>26000)rows.shift();$persistentStore.write(JSON.stringify(rows),KL)}catch(_){}}
+var LOG_AGE=3*24*60*60*1000,LOG_LIMIT=80,LOG_BYTES=26000;
+function utf8ByteLength(text){
+  var length=0;
+  for(var i=0;i<text.length;i++){
+    var point=text.codePointAt(i);
+    length+=point<=0x7f?1:point<=0x7ff?2:point<=0xffff?3:4;
+    if(point>0xffff)i++;
+  }
+  return length;
+}
+
+function readLogs(record){
+  try{
+    var stored=$persistentStore.read(KL)||'[]',rows;
+    try{rows=JSON.parse(stored)}catch(_){}
+    var cutoff=Date.now()-LOG_AGE;
+    rows=Array.isArray(rows)?rows.filter(function(row){return row&&Date.parse(row.time)>=cutoff}):[];
+    rows.forEach(function(row){
+      // v3.4.2 could store an unrecognized URI scheme as a protocol.
+      if(!row.attempts&&Array.isArray(row.issues))row.issues.forEach(function(issue){
+        issue.protocol=knownProtocol(issue.protocol);
+      });
+    });
+    if(record)rows.push(record);
+    rows=rows.slice(-LOG_LIMIT);
+    var data=JSON.stringify(rows);
+    while(utf8ByteLength(data)>LOG_BYTES){
+      rows.shift();
+      data=JSON.stringify(rows);
+    }
+    if(data!==stored)$persistentStore.write(data,KL);
+    return rows;
+  }catch(_){return[]}
+}
+
+// Log details contain generated metadata and safe errors only.
+function logEvent(action,mode,details){
+  var level=/error|failed/.test(action)?'error':action==='cache_used'?'warning':'info';
+  readLogs(Object.assign({time:new Date().toISOString(),action:action,level:level,mode:mode},details));
+}
 function errorType(e){var msg=String(e&&e.message||'');if(/HTTP \d{3}/.test(msg))return'http_status';if(/网络错误/.test(msg))return'network';if(/尚未配置/.test(msg))return'not_configured';if(/返回空内容/.test(msg))return'empty_response';if(e&&Array.isArray(e.errors))return'conversion';return'format'}
 function httpStatus(e){var m=String(e&&e.message||'').match(/HTTP ([1-5]\d\d)/);return m?Number(m[1]):undefined}
 
@@ -293,42 +353,53 @@ function HR(b){return{response:{status:200,headers:{'Content-Type':'text/html; c
 function refresh(cb,mode){
   var start=Date.now(), url=src(), tag=mode==='policy'?'policy':'manual';
   var agents=['FlClash/0.8.93','Shadowrocket/2.2.80','v2rayN/7.13.0',''];
-  var best, failure;
+  var attempts=[], best, failure;
   function fail(e){
-    persistFailure(e);
+    if(url||tag==='manual')persistFailure(e);
     var issues=e.errors||[];
-    logEvent('refresh_error',tag,{elapsed:Date.now()-start,failed:issues.length||1,issues:issues,
-      issue_type:errorType(e),http_status:httpStatus(e)});
+    logEvent('refresh_error',tag,{elapsed:Date.now()-start,failed:issues.length||1,issues:issues.slice(0,40),
+      issue_type:errorType(e),http_status:httpStatus(e),error:e.message,attempts:attempts});
     cb(e);
   }
   function attempt(index){
     if(index===agents.length){
       if(!best)return fail(failure);
       save(best);
-      logEvent('refresh_ok',tag,{elapsed:Date.now()-start,total:best.total});
+      logEvent('refresh_ok',tag,{elapsed:Date.now()-start,total:best.total,protocols:best.protocols,
+        source_ua:best.sourceUA,source_format:best.sourceFormat,attempts:attempts});
       return cb(null,best);
     }
-    var ua=agents[index];
+    var ua=agents[index], started=Date.now();
     // Four serial requests have a 24-second budget within the module's 30 seconds.
     var request={url:url,timeout:6,'auto-cookie':false};
     if(ua)request.headers={'User-Agent':ua};
     $httpClient.get(request,function(e,res,data){
+      var body=String(data||''), status=Number(res&&res.status);
+      var detail={ua:ua||'default',http_status:Number.isInteger(status)&&status>=100&&status<=599?status:null,
+        bytes:utf8ByteLength(body),format:'unknown'};
       try{
-        if(e)throw Error('原订阅请求失败：网络错误');
-        if(res&&res.status>=400)throw Error('原订阅请求失败：HTTP '+res.status);
-        if(!data)throw Error('原订阅返回空内容');
-        var converted=convertText(data);
+        detail.format=kind(body);
+        if(e)throw subscriptionError('原订阅请求失败：网络错误');
+        if(detail.http_status>=400)throw subscriptionError('原订阅请求失败：HTTP '+detail.http_status);
+        if(!body)throw subscriptionError('原订阅返回空内容');
+        var converted=convertText(body,detail.format);
+        detail.total=converted.total;
+        detail.protocols=converted.protocols;
         if(!best||converted.total>best.total){
-          converted.sourceUA=ua||'default';
+          converted.sourceUA=detail.ua;
           best=converted;
         }
       }catch(ex){
+        ex=safeError(ex);
+        detail.error=ex.message;
         if(!failure||(!failure.errors&&ex.errors))failure=ex;
       }
+      detail.elapsed=Date.now()-started;
+      attempts.push(detail);
       attempt(index+1);
     });
   }
-  if(!url)return fail(Error('尚未配置原订阅'));
+  if(!url)return fail(subscriptionError('尚未配置原订阅'));
   attempt(0);
 }
 function page(cb){$httpClient.get({url:UI,timeout:10,'auto-cookie':false},function(e,res,data){if(!e&&data&&(!res||!res.status||res.status<400)){$persistentStore.write(data,KU);return cb(data)}var c=$persistentStore.read(KU);cb(c||'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Subscription Studio</title><body style="font-family:-apple-system;padding:24px"><h2>Subscription Studio</h2><p>前端资源加载失败，请检查 GitHub Raw 连接后刷新。</p></body>')})}
@@ -352,9 +423,23 @@ return $done(JR({ok:false,error:'Method Not Allowed'},405))
 }
 if(p==='/api/status')return m==='GET'?$done(JR(state())):$done(JR({ok:false,error:'Method Not Allowed'},405));
 if(p==='/api/output'){if(m!=='GET')return $done(JR({ok:false,error:'Method Not Allowed'},405));var c=$persistentStore.read(KO);return $done(c?TR(c):TR('暂无转换缓存',404))}
-if(p==='/api/logs'){if(m==='GET'){var logs=readLogs();return $done(JR({ok:true,entries:logs,total:logs.length,limit:80}))}if(m==='DELETE'){$persistentStore.write('[]',KL);return $done(JR({ok:true,entries:[],total:0,limit:80}))}return $done(JR({ok:false,error:'Method Not Allowed'},405))}
+if(p==='/api/logs'){if(m==='GET'){var logs=readLogs();return $done(JR({ok:true,entries:logs,total:logs.length,limit:LOG_LIMIT}))}if(m==='DELETE'){$persistentStore.write('[]',KL);return $done(JR({ok:true,entries:[],total:0,limit:LOG_LIMIT}))}return $done(JR({ok:false,error:'Method Not Allowed'},405))}
 if(p==='/api/convert'){if(m!=='POST')return $done(JR({ok:false,error:'Method Not Allowed'},405));return refresh(function(e){if(e){var st=state();st.ok=false;st.error=String(e.message||e);st.stale_cache=st.has_cache;return $done(JR(st,502))}$done(JR(state()))},'manual')}
-if(p==='/subscription'){if(m!=='GET')return $done(JR({ok:false,error:'Method Not Allowed'},405));var old=$persistentStore.read(KO);if(!src()){if(old)logEvent('cache_used','policy',{issue_type:'not_configured'});return $done(old?TR(old,200,{'X-Surge-Subscription-Stale':'1','X-Surge-Source-Missing':'1'}):TR('尚未配置原订阅，请先打开 http://surge-converter.test/ 完成设置。',503))}return refresh(function(e,r){if(e){var c=$persistentStore.read(KO);if(c)logEvent('cache_used','policy',{issue_type:errorType(e)});return $done(c?TR(c,200,{'X-Surge-Subscription-Stale':'1'}):TR('原订阅更新失败，且没有可用缓存。',502))}$done(TR(r.output,200,{'X-Surge-Subscription-Studio':'3.4.2'}))},'policy')}
+if(p==='/subscription'){
+  if(m!=='GET')return $done(JR({ok:false,error:'Method Not Allowed'},405));
+  return refresh(function(e,r){
+    if(!e)return $done(TR(r.output,200,{'X-Surge-Subscription-Studio':'3.4.3'}));
+    var cached=$persistentStore.read(KO),type=errorType(e),missing=type==='not_configured';
+    if(cached){
+      logEvent('cache_used','policy',{issue_type:type});
+      var headers={'X-Surge-Subscription-Stale':'1'};
+      if(missing)headers['X-Surge-Source-Missing']='1';
+      return $done(TR(cached,200,headers));
+    }
+    return $done(missing?TR('尚未配置原订阅，请先打开 http://surge-converter.test/ 完成设置。',503)
+      :TR('原订阅更新失败，且没有可用缓存。',502));
+  },'policy');
+}
 return $done(TR('Not Found',404))}
 function generic(){var a=String(typeof $argument!=='undefined'?($argument||''):'').trim();if(a==='__OPEN_WEB__')$notification.post('Subscription Studio','','点击打开本机订阅管理页面',{action:'open-url',url:'http://surge-converter.test/'});else if(a==='__COPY_CACHE__'){var c=$persistentStore.read(KO);c?$notification.post('Subscription Studio','','点击复制当前节点',{action:'clipboard',text:c}):$notification.post('Subscription Studio','','当前没有转换缓存')}else $notification.post('Subscription Studio','','请打开 http://surge-converter.test/ 完成设置');$done()}
 if(typeof module!=='undefined'&&module.exports)module.exports={convertText:convertText,decodeSubscription:decodeSubscription,detectSubscriptionKind:kind,parseSS:parseSS,parseAnyTLS:parseAnyTLS,maskSourceUrl:maskSourceUrl,parseVLESS:parseVLESS,parseTrojan:parseTrojan,parseHY2:parseHY2,parseTUIC:parseTUIC,parseVMess:parseVMess,parseSourceBody:parseSourceBody,requestPath:pathOf,readLogs:readLogs,normalizedFP:normalizedFP};else if(typeof $request!=='undefined')handle();else generic();
