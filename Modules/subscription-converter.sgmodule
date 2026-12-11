@@ -1,5 +1,5 @@
-#!name=Surge Subscription Studio v3.4
-#!desc=Surge 6 本机订阅转换器；新增可选跳过不兼容 VLESS 指纹节点、成功/跳过统计、折叠日志。默认严格转换，失败保护原有缓存。
+#!name=Surge Subscription Studio v3.4.2
+#!desc=v3.4.2 支持 Mihomo/Clash YAML，按节点数选择订阅响应。Surge 6.0 省略客户端指纹并保留节点。刷新失败时保留旧缓存。
 
 [General]
 force-http-engine-hosts = %APPEND% surge-converter.test

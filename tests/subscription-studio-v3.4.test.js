@@ -28,12 +28,12 @@ r=api.convertText(ss+'\n'+ss);assert.equal(r.total,2);assert.match(r.output,/SS 
 rejects('vless://'+id+'@x.example:443?type=kcp#KCP','传输类型');
 rejects('vless://'+id+'@x.example:443?type=grpc&security=none#Bad','需要 TLS');
 rejects('vless://'+id+'@x.example:443?security=tls&type=xhttp&extra=%7B%22downloadSettings%22%3A%7B%7D%7D#XHTTP','XHTTP extra');
-rejects('vless://'+id+'@x.example:443?security=reality&pbk=abcdef&fp=safari#Fp','6.1+');
+converts('vless://'+id+'@x.example:443?security=reality&pbk=abcdef&fp=safari#Fp',/reality-public-key=abcdef$/);
 rejects(ss.replace('#SS','?plugin=v2ray-plugin#SS'),'Shadowsocks 插件');
 rejects('hy2://pw@hy.example:443?obfs=not-supported#Bad','混淆');
 rejects(ss+'\nvless://'+id+'@x.example:443?type=kcp#Bad','保留旧缓存');
 rejects('{"error":"bad"}','JSON');
-rejects('proxies:\n - name: bad','YAML/Clash');
+rejects('proxies:\n - name: bad','保留旧缓存');
 const summary=api.maskSourceUrl('https://user:secret@example.com/sub/abc?token=short123');
 assert.equal(summary.includes('secret'),false);assert.equal(summary.includes('abc'),false);assert.equal(summary.includes('short123'),false);
 
@@ -114,7 +114,7 @@ globalThis.$persistentStore={read:k=>k==='surge-subconverter-compat-v1'?compatib
 let finger=api.convertText(realityFP);
 assert.equal(finger.total,1);
 assert.ok(!finger.output.includes('client-fingerprint='));
-assert.throws(()=>api.convertText(tlsFP),e=>String(e.message).includes('6.1+'));
+assert.doesNotMatch(api.convertText(tlsFP).output,/client-fingerprint/);
 compatibilityValue='6.1';
 finger=api.convertText(realityFP);
 assert.match(finger.output,/client-fingerprint=chromium-155/);
@@ -141,65 +141,28 @@ assert.equal(settingsResponse.status,400);
 delete globalThis.$persistentStore;
 
 
-// v3.4 opt-in partial conversion. Strict mode must remain the default.
-globalThis.$persistentStore={read:()=> '6.0'};
-const blocked='vless://'+id+'@blocked.example:443?security=tls&fp=chrome&sni=example.net#Blocked';
-const good='anytls://password@any.example:443?sni=any.example#Good';
-let skipError;
-try{api.convertText(blocked+'\n'+good)}catch(e){skipError=e}
-assert.equal(skipError.errors.length,1);
-let partial=api.convertText(blocked+'\n'+good,{skipFingerprint:true});
-assert.equal(partial.total,1);
-assert.equal(partial.anytls,1);
-assert.equal(partial.vless,0);
-assert.equal(partial.skipped,1);
-assert.equal(partial.skippedIssues[0].index,1);
-assert.equal(partial.skippedIssues[0].protocol,'vless');
-assert.ok(!partial.output.includes('blocked.example'));
-assert.throws(()=>api.convertText(blocked,{skipFingerprint:true}),e=>String(e.message).includes('没有可用节点'));
-assert.throws(()=>api.convertText('vless://'+id+'@bad.example:443?type=kcp#Bad'+'\n'+good,{skipFingerprint:true}),e=>e.errors.length===1&&String(e.errors[0].reason).includes('传输类型'));
-assert.ok(html.includes('id="conversionMode"'));
-assert.ok(html.includes('value="skip-fingerprint"'));
+// Older settings clients can keep submitting skip-fingerprint.
+const fpSource = tlsFP.replace('fp=chrome','fp=unknown&client-fingerprint=ios');
+assert.ok(html.includes('id="selectedSource"'));
 assert.ok(html.includes('createElement("details")')); // Long error logs are collapsible.
-
-const fpSource=Array.from({length:113},(_,i)=>{
-  const count=i+1,skip=[18,19,20,21,86,87,88,111,112,113].includes(count);
-  return skip?
-    'vless://'+id+'@blocked'+count+'.example:443?security=tls&fp=chrome&sni=example.org#Blocked'+count:
-    'anytls://password@any'+count+'.example:443?sni=any.example#Any'+count;
-}).join('\n');
-const oldCache=mem['surge-subconverter-output-v1'];
-let fpRes=send('/api/convert','POST',{status:200,body:fpSource});
-assert.equal(fpRes.status,502); // Strict mode still fails closed.
-assert.equal(mem['surge-subconverter-output-v1'],oldCache);
-let errJson=JSON.parse(fpRes.body);
-assert.equal(errJson.issues.length,10);
-assert.equal(errJson.failed,10);
-fpRes=send('/api/settings','POST',{requestBody:JSON.stringify({conversion_mode:'skip-fingerprint'})},{'Content-Type':'application/json',Origin:'http://surge-converter.test'});
+let fpRes=send('/api/settings','POST',{requestBody:JSON.stringify({conversion_mode:'skip-fingerprint'})},{'Content-Type':'application/json',Origin:'http://surge-converter.test'});
 assert.equal(fpRes.status,200);
 assert.equal(JSON.parse(fpRes.body).conversion_mode,'skip-fingerprint');
 fpRes=send('/api/convert','POST',{status:200,body:fpSource});
 assert.equal(fpRes.status,200);
-const partialState=JSON.parse(fpRes.body);
-assert.equal(partialState.total,103);
-assert.equal(partialState.skipped,10);
-assert.equal(partialState.partial,true);
-assert.equal(partialState.failed,0);
-assert.equal(partialState.skipped_issues.length,10);
-assert.equal(partialState.skipped_issues[0].index,18);
-assert.equal(partialState.skipped_issues[9].index,113);
-assert.ok(!mem['surge-subconverter-output-v1'].includes('blocked18.example'));
-const safeLog=JSON.parse(send('/api/logs').body).entries;
-assert.equal(safeLog[safeLog.length-1].action,'refresh_partial');
-assert.equal(safeLog[safeLog.length-1].level,'warning');
-assert.equal(safeLog[safeLog.length-1].skipped,10);
-assert.ok(!JSON.stringify(safeLog).includes('blocked18.example'));
-assert.ok(!JSON.stringify(safeLog).includes('password'));
+const fpState=JSON.parse(fpRes.body);
+assert.equal(fpState.total,1);
+assert.equal(fpState.vless,1);
+assert.equal(fpState.skipped,0);
+assert.equal(fpState.partial,false);
+assert.doesNotMatch(mem['surge-subconverter-output-v1'],/client-fingerprint/);
+fpRes=send('/api/convert','POST',{status:200,body:'vless://'+id+'@bad.example:443?type=kcp#Bad'});
+assert.equal(fpRes.status,502);
+assert.equal(JSON.parse(fpRes.body).stale_cache,true);
 fpRes=send('/api/settings','POST',{requestBody:JSON.stringify({conversion_mode:'dangerous'})},{'Content-Type':'application/json'});
 assert.equal(fpRes.status,400);
 fpRes=send('/api/settings','POST',{requestBody:JSON.stringify({conversion_mode:'strict'})},{'Content-Type':'application/json'});
 assert.equal(fpRes.status,200);
 assert.equal(JSON.parse(fpRes.body).conversion_mode,'strict');
 
-delete globalThis.$persistentStore;
 console.log('Surge Subscription Studio v3.4: all tests passed');

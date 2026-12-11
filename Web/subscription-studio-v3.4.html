@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
 <meta name="color-scheme" content="light dark">
-<title>Subscription Studio v3.4 · Surge 6</title>
+<title>Subscription Studio v3.4.2 · Surge 6</title>
 <style>
 :root{
 color-scheme:light;--bg:#f4f6fb;--surface:#fff;--surface2:#f7f9fd;--text:#16213b;
@@ -79,7 +79,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <body>
 <main class="app">
 <header class="top">
-<div class="brand"><div class="brand-icon">S</div><div><div class="brand-name">Subscription Studio</div><div class="brand-sub">SURGE 6 · v3.4</div></div></div>
+<div class="brand"><div class="brand-icon">S</div><div><div class="brand-name">Subscription Studio</div><div class="brand-sub">SURGE 6 · v3.4.2</div></div></div>
 <div id="status" class="status off"><span class="dot"></span><span id="statusText">读取中</span></div>
 </header>
 <section class="hero">
@@ -104,10 +104,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div class="panel-head"><h2>原始订阅</h2><button id="removeSource" class="btn btn-danger">移除</button></div>
 <div class="host" id="sourceHost">未配置</div>
 <div class="inputline"><input id="sourceInput" class="textinput" type="url" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="粘贴订阅 URL"><button id="saveSource" class="btn btn-primary">保存</button></div>
-<div class="compat-line"><label for="compatibility">Surge 版本</label><select class="select" id="compatibility"><option value="6.0">iOS 6.0.x</option><option value="6.1">iOS 6.1+（需升级）</option></select></div><div class="compat-line"><label for="conversionMode">转换策略</label><select class="select" id="conversionMode"><option value="strict">严格：不跳过</option><option value="skip-fingerprint">跳过不兼容指纹</option></select></div>
+<div class="compat-line"><label for="compatibility">Surge 版本</label><select class="select" id="compatibility"><option value="6.0">iOS 6.0.x</option><option value="6.1">iOS 6.1+（需升级）</option></select></div>
 </div>
 <div class="panel">
 <div class="panel-head"><h2>转换订阅</h2><span id="updated" class="mini">—</span></div>
+<div class="mini" id="selectedSource" hidden></div>
 <div class="mini-label">本地链接</div>
 <div class="endpoint" id="endpoint">surge-converter.test/subscription</div>
 <div class="output-actions"><button id="copySub" class="btn btn-primary">复制地址</button><button id="copyPolicy" class="btn">复制策略</button></div>
@@ -163,10 +164,16 @@ list.replaceChildren();
 if(!issues.length){const row=document.createElement("div");row.className="subtle";row.textContent=failed?"刷新失败，可查看运行日志":"可在日志中查看转换记录";list.appendChild(row);return}
 issues.forEach(item=>{const row=document.createElement("div");row.className="issue";const bold=document.createElement("strong");bold.textContent="第 "+Number(item.index||0)+" 行 · "+String(item.protocol||"unknown");const detail=document.createElement("span");detail.textContent=String(item.reason||"格式异常");row.append(bold,detail);list.appendChild(row)})
 }
-function paint(state){lastState=state;for(const key of ["total","ss","anytls","vless","other"])$(key).textContent=Number(state[key]||0).toLocaleString("zh-CN");configured=!!state.source_configured;const old=state.has_cache;if(state.last_attempt_failed)setStatus("warn",old?"使用旧缓存":"刷新失败");else if(state.partial)setStatus("warn","已跳过 "+Number(state.skipped||0)+" 条");else if(old)setStatus("","订阅正常");else if(configured)setStatus("off","尚未刷新");else setStatus("off","未配置");$("lastSync").textContent=(state.time?"更新于 "+time(state.time):"尚无更新记录")+(state.partial?" · 跳过 "+Number(state.skipped||0)+" 条":"");$("updated").textContent=state.time?time(state.time):"未更新";showIssues(state)}
+function paint(state){lastState=state;for(const key of ["total","ss","anytls","vless","other"])$(key).textContent=Number(state[key]||0).toLocaleString("zh-CN");configured=!!state.source_configured;const old=state.has_cache;if(state.last_attempt_failed)setStatus("warn",old?"使用旧缓存":"刷新失败");else if(state.partial)setStatus("warn","已跳过 "+Number(state.skipped||0)+" 条");else if(old)setStatus("","订阅正常");else if(configured)setStatus("off","尚未刷新");else setStatus("off","未配置");$("lastSync").textContent=(state.time?"更新于 "+time(state.time):"尚无更新记录")+(state.partial?" · 跳过 "+Number(state.skipped||0)+" 条":"");$("updated").textContent=state.time?time(state.time):"未更新";paintSource(state);showIssues(state)}
+function paintSource(state){
+const format={yaml:"Mihomo / Clash YAML",uri:"URI",base64:"Base64",surge:"Surge 原生"}[state.source_format];
+const label=$("selectedSource");
+label.hidden=!(format&&state.source_ua);
+label.textContent=label.hidden?"":"缓存来源 "+format+" · "+(state.source_ua==="default"?"默认请求":state.source_ua);
+}
 async function status(){const s=await req("/api/status?ts="+Date.now());paint(s);return s}
 function hostOf(summary){if(!summary)return"未配置";const m=String(summary).match(/^https?:\/\/([^/?#]+)/i);return m?m[1]:"已配置"}
-async function settings(){const r=await req('/api/settings?ts='+Date.now());$('compatibility').value=r.compatibility||'6.0';$('conversionMode').value=r.conversion_mode||'strict';return r}
+async function settings(){const r=await req('/api/settings?ts='+Date.now());$('compatibility').value=r.compatibility||'6.0';return r}
 async function source(){const s=await req("/api/source?ts="+Date.now());configured=!!s.configured;$("sourceHost").textContent=hostOf(s.summary);$("removeSource").disabled=!configured;return s}
 function proxyNodes(text){const result=[];text.split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(.+?)\s*=\s*(ss|anytls|vless|trojan|vmess|hysteria2|tuic-v5|tuic|socks5|socks5-tls|http|https|snell|masque|wireguard|tailscale|ssh|trust-tunnel)\s*,\s*([^,]+)\s*,\s*([^,]+)/i);if(m)result.push({name:m[1].trim(),type:m[2].toLowerCase(),host:m[3].trim(),port:m[4].trim()})});return result}
 async function fetchNodes(){const r=await fetch("/api/output?ts="+Date.now(),{cache:"no-store"});nodes=r.ok?proxyNodes(await r.text()):[];renderNodes()}
@@ -177,12 +184,6 @@ function logInfo(item){const bits=[];if(item.mode==="policy")bits.push("自动�
 function renderLogs(){const filter=$("logFilter").value;const items=logs.slice().reverse().filter(x=>filter==="all"||(filter==="error"&&x.level==="error")||(filter==="warning"&&x.level==="warning")||(filter==="success"&&(x.action==="refresh_ok"||x.action==="source_saved")));const root=$("logList");root.replaceChildren();if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=logs.length?"没有匹配的日志":"暂无日志";root.appendChild(empty);return}const fragment=document.createDocumentFragment();items.forEach(item=>{const row=document.createElement("div");row.className="log-entry "+(item.level||"info");const head=document.createElement("div");head.className="log-top";const dot=document.createElement("i");dot.className="log-dot";const title=document.createElement("span");title.className="log-title";title.textContent=logTitle(item);const tm=document.createElement("time");tm.className="log-time";tm.textContent=time(item.time);head.append(dot,title,tm);row.appendChild(head);const inf=logInfo(item);if(inf){const meta=document.createElement("div");meta.className="log-meta";meta.textContent=inf;row.appendChild(meta)}if(Array.isArray(item.issues)&&item.issues.length){const details=document.createElement("details");details.className="log-issues";const summary=document.createElement("summary");summary.textContent="查看 "+item.issues.length+" 条详情";details.appendChild(summary);item.issues.forEach(issue=>{const d=document.createElement("div");d.className="log-issue";d.textContent="第 "+Number(issue.index||0)+" 行 · "+String(issue.protocol||"unknown")+" · "+String(issue.reason||"格式异常");details.appendChild(d)});row.appendChild(details)}fragment.appendChild(row)});root.appendChild(fragment)}
 async function refresh(){if(!configured){toast("请先保存订阅");setTab("overview");return}const btn=$("refresh");btn.disabled=true;btn.textContent="刷新中…";try{const s=await req("/api/convert",{method:"POST"});paint(s);await Promise.all([fetchNodes(),fetchLogs()]);toast(s.partial?"更新完成，跳过 "+s.skipped+" 条节点":"订阅已更新")}catch(e){if(e.info)paint(e.info);else await status().catch(()=>{});await fetchLogs().catch(()=>{});toast("刷新失败，已保留缓存");if(lastState&&lastState.last_attempt_failed)setTab("overview")}finally{btn.disabled=false;btn.textContent="↻ 刷新订阅"}}
 $("compatibility").addEventListener("change",async()=>{const e=$("compatibility");e.disabled=true;try{await req("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({compatibility:e.value})});await Promise.all([status(),fetchLogs()]);toast("已切换版本，重新刷新订阅")}catch(err){await settings().catch(()=>{});toast("切换失败")}finally{e.disabled=false}});
-$("conversionMode").addEventListener("change",async()=>{
-const selector=$("conversionMode"),wanted=selector.value;
-if(wanted==="skip-fingerprint"&&!confirm("不兼容指纹的节点将不包含在新订阅中，其余节点继续更新。确定开启？")){await settings().catch(()=>{});return}
-selector.disabled=true;
-try{await req("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversion_mode:wanted})});await Promise.all([status(),fetchLogs()]);toast("策略已保存，点击刷新订阅")}catch(e){await settings().catch(()=>{});toast("设置保存失败")}finally{selector.disabled=false}
-});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 document.querySelectorAll("[data-type]").forEach(b=>b.addEventListener("click",()=>{nodeType=b.dataset.type;document.querySelectorAll("[data-type]").forEach(x=>x.classList.toggle("active",x===b));renderNodes()}));
 $("search").addEventListener("input",renderNodes);
@@ -194,7 +195,7 @@ $("copyPolicy").addEventListener("click",()=>copy(POLICY));
 $("openLogs").addEventListener("click",()=>setTab("logs"));
 $("saveSource").addEventListener("click",async()=>{const input=$("sourceInput"),url=input.value.trim();if(!url){toast("请粘贴订阅地址");return}const btn=$("saveSource");btn.disabled=true;try{await req("/api/source",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});input.value="";await Promise.all([source(),status(),fetchLogs()]);toast("已保存订阅")}catch(e){toast("保存失败，请检查链接")}finally{btn.disabled=false}});
 $("removeSource").addEventListener("click",async()=>{if(!configured)return;if(!confirm("移除原始订阅？已转换的节点缓存会保留。"))return;try{await req("/api/source",{method:"DELETE"});await Promise.all([source(),status(),fetchLogs()]);toast("订阅已移除")}catch(e){toast("移除失败")}});
-$("copyLogs").addEventListener("click",async()=>{if(!logs.length){toast("暂无日志");return}await copy(JSON.stringify({version:"3.4",exported_at:new Date().toISOString(),entries:logs},null,2))});
+$("copyLogs").addEventListener("click",async()=>{if(!logs.length){toast("暂无日志");return}await copy(JSON.stringify({version:"3.4.2",exported_at:new Date().toISOString(),entries:logs},null,2))});
 $("clearLogs").addEventListener("click",async()=>{if(!logs.length){toast("暂无日志");return}if(!confirm("清空所有运行日志？"))return;try{await req("/api/logs",{method:"DELETE"});await fetchLogs();toast("日志已清空")}catch(e){toast("清空失败")}});
 Promise.all([source(),status(),fetchNodes(),fetchLogs(),settings()]).catch(()=>toast("读取状态失败"));
 </script>
