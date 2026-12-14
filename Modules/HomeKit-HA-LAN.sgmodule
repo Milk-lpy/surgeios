@@ -2,6 +2,7 @@
 #!desc=让 Home Assistant（192.168.1.3）不进 Surge TUN，避免苹果家庭把 198.18.0.1 报给 HA 导致摄像头直播 UDP 送不回来。其余家里 LAN 与 WG 网段保持原样进 Surge。
 #!author=小八
 #!category=HomeKit
+#!version=1.1.0
 
 [General]
 # Surge 官方为 HomeKit Secure Camera 准备的工作模式：VIF 用多条小路由接管、不设默认路由，
