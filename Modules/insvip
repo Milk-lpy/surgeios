@@ -1,0 +1,10 @@
+#!name=Ins终端防护软件 WebVip
+#!desc=Ins.av WebVip 脚本模块（由 QX script-echo-response 转换）
+#!category=WebVip
+#!author=ddgksf2013
+
+[Script]
+InsWebVip = type=http-request,pattern=^https:\/\/ins\.av\/,requires-body=0,timeout=60,script-path=https://ddgksf2013.top/scripts/insav.vip.js
+
+[MITM]
+hostname = %APPEND% ins.av
