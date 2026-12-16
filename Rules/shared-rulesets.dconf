@@ -1,0 +1,473 @@
+#!MANAGED-CONFIG https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/shared-rulesets.dconf interval=86400 strict=false
+
+# 共享规则集：主配置只按顺序引用这里的分组，上游来源统一在这里维护。
+# 每个分组内部可嵌套远程 RULE-SET（Surge iOS 5.22+），远程集仍各自按默认 24 小时更新。
+# 已删：与 FINAL 同策略的 Proxy.list、2025-06 的 blackmatrix Copilot 集。
+
+[Ruleset ApplePush]
+# Apple 推送，固定直连
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Apple-Push.list,extended-matching
+
+[Ruleset SiriDirect]
+# Siri 直连
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Siri-Direct.list,extended-matching
+
+[Ruleset AppleIntelligence]
+# Apple Intelligence
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Apple-Intelligence.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/SukkaW/Surge/master/Source/non_ip/apple_intelligence.conf,extended-matching
+
+[Ruleset iCloudRelay]
+# iCloud 隐私中继
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/iCloud-Private-Relay.list,extended-matching
+
+[Ruleset AppleCoreDirect]
+# Apple 账号与 iCloud 核心直连
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Apple-Core-Direct.list
+
+[Ruleset LanDirect]
+# 局域网地址直连
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Lan/Lan.list,no-resolve
+
+[Ruleset OKX]
+# 欧易
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/OKX-Extra.list,extended-matching
+
+[Ruleset Binance]
+# 币安
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Binance-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Binance/Binance.list,extended-matching
+
+[Ruleset AmazonAll]
+# 亚马逊全家：商城、Prime、AWS、CloudFront、子公司，通通一组
+DOMAIN-SUFFIX,amazon.com
+DOMAIN-SUFFIX,amazon.ca
+DOMAIN-SUFFIX,amazon.com.mx
+DOMAIN-SUFFIX,amazon.com.br
+DOMAIN-SUFFIX,amazon.co.uk
+DOMAIN-SUFFIX,amazon.de
+DOMAIN-SUFFIX,amazon.fr
+DOMAIN-SUFFIX,amazon.it
+DOMAIN-SUFFIX,amazon.es
+DOMAIN-SUFFIX,amazon.nl
+DOMAIN-SUFFIX,amazon.se
+DOMAIN-SUFFIX,amazon.pl
+DOMAIN-SUFFIX,amazon.com.be
+DOMAIN-SUFFIX,amazon.ie
+DOMAIN-SUFFIX,amazon.co.jp
+DOMAIN-SUFFIX,amazon.com.au
+DOMAIN-SUFFIX,amazon.sg
+DOMAIN-SUFFIX,amazon.in
+DOMAIN-SUFFIX,amazon.ae
+DOMAIN-SUFFIX,amazon.sa
+DOMAIN-SUFFIX,amazon.eg
+DOMAIN-SUFFIX,amazon.com.tr
+DOMAIN-SUFFIX,amazon.cn
+DOMAIN-SUFFIX,amazon.com.cn
+DOMAIN-SUFFIX,amazonaws.com
+DOMAIN-SUFFIX,amazonaws.com.cn
+DOMAIN-SUFFIX,amazonaws.cn
+DOMAIN-SUFFIX,aws.amazon
+DOMAIN-SUFFIX,api.aws
+DOMAIN-SUFFIX,awsstatic.com
+DOMAIN-SUFFIX,awsapps.com
+DOMAIN-SUFFIX,aws.dev
+DOMAIN-SUFFIX,awswaf.com
+DOMAIN-SUFFIX,awsglobalaccelerator.com
+DOMAIN-SUFFIX,amazontrust.com
+DOMAIN-SUFFIX,amazoncognito.com
+DOMAIN-SUFFIX,awscloud.com
+DOMAIN-SUFFIX,primevideo.com
+DOMAIN-SUFFIX,amazonvideo.com
+DOMAIN-SUFFIX,aiv-cdn.net
+DOMAIN-SUFFIX,aiv-delivery.net
+DOMAIN-SUFFIX,media-amazon.com
+DOMAIN-SUFFIX,ssl-images-amazon.com
+DOMAIN-SUFFIX,images-amazon.com
+DOMAIN-SUFFIX,kindle.com
+DOMAIN-SUFFIX,aboutamazon.com
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Amazon/Amazon.list
+DOMAIN-SUFFIX,twitch.tv
+DOMAIN-SUFFIX,twitchcdn.net
+DOMAIN-SUFFIX,ttvnw.net
+DOMAIN-SUFFIX,twitchsvc.net
+DOMAIN-SUFFIX,twitchapps.com
+DOMAIN-SUFFIX,ring.com
+DOMAIN-SUFFIX,blinkforhome.com
+DOMAIN-SUFFIX,eero.com
+DOMAIN-SUFFIX,goodreads.com
+DOMAIN-SUFFIX,woot.com
+DOMAIN-SUFFIX,zappos.com
+DOMAIN-SUFFIX,amazon.science
+DOMAIN-SUFFIX,cloudfront.net
+
+[Ruleset AIChinaDirect]
+# 国内 AI 直连
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/AI-China-Direct.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/surge/cn.list,extended-matching,no-resolve
+
+[Ruleset OpenAIFirst]
+# OpenAI 自维护细规则
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/OpenAI-Extra.list,extended-matching
+
+[Ruleset ClaudeFirst]
+# Claude 自维护细规则
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Claude-Extra.list,extended-matching
+
+[Ruleset AIShared]
+# AI 共享登录与支付；已去掉过宽的 storage.googleapis.com
+DOMAIN-SUFFIX,auth0.com
+DOMAIN-SUFFIX,intercom.io
+DOMAIN-SUFFIX,intercomcdn.com
+DOMAIN-SUFFIX,sentry.io
+DOMAIN-SUFFIX,stripe.com
+DOMAIN-SUFFIX,segment.io
+DOMAIN-SUFFIX,datadoghq.com
+DOMAIN-SUFFIX,static.cloudflareinsights.com
+DOMAIN-SUFFIX,cdn.usefathom.com
+DOMAIN-SUFFIX,launchdarkly.com
+DOMAIN-SUFFIX,featuregates.org
+DOMAIN-SUFFIX,statsigapi.net
+DOMAIN-SUFFIX,algolia.net
+DOMAIN-SUFFIX,identrust.com
+DOMAIN-SUFFIX,client-api.arkoselabs.com
+DOMAIN-SUFFIX,observeit.net
+DOMAIN-SUFFIX,api.statsig.com
+DOMAIN-SUFFIX,challenges.cloudflare.com
+DOMAIN-SUFFIX,workos.com
+
+[Ruleset OpenAI]
+# OpenAI 上游集
+RULE-SET,https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/surge/openai.list,extended-matching,no-resolve
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/OpenAI/OpenAI.list,extended-matching,no-resolve
+
+[Ruleset Claude]
+# Claude 上游集
+RULE-SET,https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/surge/anthropic.list,extended-matching,no-resolve
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Claude/Claude.list,extended-matching,no-resolve
+
+[Ruleset GoogleAI]
+# Google AI 与登录
+DOMAIN-SUFFIX,gemini.google.com,extended-matching
+DOMAIN-SUFFIX,gemini.google,extended-matching
+DOMAIN-SUFFIX,bard.google.com,extended-matching
+DOMAIN-SUFFIX,aistudio.google.com,extended-matching
+DOMAIN-SUFFIX,makersuite.google.com,extended-matching
+DOMAIN-SUFFIX,generativeai.google,extended-matching
+DOMAIN-SUFFIX,generativelanguage.googleapis.com,extended-matching
+DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com,extended-matching
+DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,extended-matching
+DOMAIN-SUFFIX,notebooklm.google.com,extended-matching
+DOMAIN-SUFFIX,notebooklm.google,extended-matching
+DOMAIN-SUFFIX,notebooklm-pa.googleapis.com,extended-matching
+DOMAIN-SUFFIX,notebooklm.googleapis.com,extended-matching
+DOMAIN-SUFFIX,antigravity.google,extended-matching
+DOMAIN-SUFFIX,antigravity.google.com,extended-matching
+DOMAIN-SUFFIX,antigravity-pa.googleapis.com,extended-matching
+DOMAIN-SUFFIX,antigravity.googleapis.com,extended-matching
+DOMAIN-SUFFIX,antigravity-unleash.goog,extended-matching
+DOMAIN-KEYWORD,cloudcode,extended-matching
+DOMAIN-KEYWORD,cloudaicompanion,extended-matching
+DOMAIN-SUFFIX,codeassist.google.com,extended-matching
+DOMAIN-SUFFIX,aiplatform.googleapis.com,extended-matching
+DOMAIN-SUFFIX,flow.google,extended-matching
+DOMAIN-SUFFIX,labs.google,extended-matching
+DOMAIN-SUFFIX,jules.google,extended-matching
+DOMAIN-SUFFIX,jules.google.com,extended-matching
+DOMAIN-SUFFIX,colab.research.google.com,extended-matching
+DOMAIN-SUFFIX,deepmind.google,extended-matching
+DOMAIN-SUFFIX,deepmind.com,extended-matching
+DOMAIN,ai.google.dev,extended-matching
+DOMAIN,alkalicore-pa.clients6.google.com,extended-matching
+DOMAIN,alkalimakersuite-pa.clients6.google.com,extended-matching
+DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,extended-matching
+DOMAIN,geller-pa.googleapis.com,extended-matching
+DOMAIN-SUFFIX,accounts.google.com,extended-matching
+DOMAIN-SUFFIX,myaccount.google.com,extended-matching
+DOMAIN-SUFFIX,oauth2.googleapis.com,extended-matching
+DOMAIN-SUFFIX,sts.googleapis.com,extended-matching
+DOMAIN,www.googleapis.com,extended-matching
+DOMAIN-SUFFIX,ai.studio,extended-matching
+DOMAIN-SUFFIX,kaggle.com,extended-matching
+DOMAIN-SUFFIX,kaggleusercontent.com,extended-matching
+DOMAIN-SUFFIX,tensorflow.org,extended-matching
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Google-AI-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/surge/google-ai.list,extended-matching,no-resolve
+
+[Ruleset YouTube]
+# YouTube
+DOMAIN-SUFFIX,youtube.com,extended-matching
+DOMAIN-SUFFIX,youtu.be,extended-matching
+DOMAIN-SUFFIX,youtube-nocookie.com,extended-matching
+DOMAIN-SUFFIX,googlevideo.com,extended-matching
+DOMAIN-SUFFIX,ytimg.com,extended-matching
+DOMAIN-SUFFIX,ggpht.com,extended-matching
+DOMAIN-SUFFIX,youtubei.googleapis.com,extended-matching
+DOMAIN-SUFFIX,withyoutube.com,extended-matching
+DOMAIN-SUFFIX,youtubeeducation.com,extended-matching
+DOMAIN-SUFFIX,youtubegaming.com,extended-matching
+DOMAIN-SUFFIX,youtubekids.com,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/YouTube/YouTube.list,no-resolve
+
+[Ruleset GoogleDownload]
+# Google 下载与推送
+DOMAIN-SUFFIX,play.google.com,extended-matching
+DOMAIN-SUFFIX,play-fe.googleapis.com,extended-matching
+DOMAIN-SUFFIX,play.googleapis.com,extended-matching
+DOMAIN-SUFFIX,android.googleapis.com,extended-matching
+DOMAIN-SUFFIX,dl.google.com,extended-matching
+DOMAIN-SUFFIX,dl-ssl.google.com,extended-matching
+DOMAIN-SUFFIX,gvt1.com,extended-matching
+DOMAIN-SUFFIX,gvt2.com,extended-matching
+DOMAIN-SUFFIX,gvt3.com,extended-matching
+DOMAIN-SUFFIX,android.com,extended-matching
+DOMAIN-SUFFIX,androidify.com,extended-matching
+DOMAIN-SUFFIX,mtalk.google.com,extended-matching
+DOMAIN-KEYWORD,mtalk,extended-matching
+DOMAIN-SUFFIX,fcm.googleapis.com,extended-matching
+DOMAIN-SUFFIX,firebaseinstallations.googleapis.com,extended-matching
+DOMAIN-SUFFIX,services.googleapis.com,extended-matching
+DOMAIN-SUFFIX,chromewebstore.google.com,extended-matching
+DOMAIN-SUFFIX,chrome.com,extended-matching
+DOMAIN-SUFFIX,xn--ngstr-lra8j.com,extended-matching
+DOMAIN-SUFFIX,updates.googleapis.com,extended-matching
+
+[Ruleset GoogleGeneral]
+# Google 通用前段
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/GoogleVoice/GoogleVoice.list,extended-matching
+DOMAIN-SUFFIX,google.com,extended-matching
+DOMAIN-SUFFIX,google,extended-matching
+DOMAIN-SUFFIX,google.cn,extended-matching
+DOMAIN-SUFFIX,google.com.hk,extended-matching
+DOMAIN-SUFFIX,google.co.jp,extended-matching
+DOMAIN-SUFFIX,google.co.uk,extended-matching
+DOMAIN-SUFFIX,google.com.sg,extended-matching
+DOMAIN-SUFFIX,googleapis.com,extended-matching
+DOMAIN-SUFFIX,gstatic.com,extended-matching
+DOMAIN-SUFFIX,googleusercontent.com,extended-matching
+DOMAIN-SUFFIX,googleadservices.com,extended-matching
+DOMAIN-SUFFIX,googlesyndication.com,extended-matching
+DOMAIN-SUFFIX,doubleclick.net,extended-matching
+DOMAIN-SUFFIX,googletagmanager.com,extended-matching
+DOMAIN-SUFFIX,google-analytics.com,extended-matching
+DOMAIN-SUFFIX,gmail.com,extended-matching
+DOMAIN-SUFFIX,googlemail.com,extended-matching
+DOMAIN-SUFFIX,g.co,extended-matching
+DOMAIN-SUFFIX,goo.gl,extended-matching
+DOMAIN-SUFFIX,goog,extended-matching
+DOMAIN-SUFFIX,1e100.net,extended-matching
+DOMAIN-SUFFIX,chromestatus.com,extended-matching
+DOMAIN-SUFFIX,chromebook.com,extended-matching
+DOMAIN-SUFFIX,firebase.com,extended-matching
+DOMAIN-SUFFIX,googledomains.com,extended-matching
+DOMAIN-SUFFIX,googlecloud.com,extended-matching
+DOMAIN-SUFFIX,cloud.google.com,extended-matching
+DOMAIN-SUFFIX,abc.xyz,extended-matching
+DOMAIN-SUFFIX,waymo.com,extended-matching
+DOMAIN-SUFFIX,waze.com,extended-matching
+
+[Ruleset MetaAI]
+# Meta AI
+DOMAIN-SUFFIX,meta.ai,extended-matching
+DOMAIN-SUFFIX,metaaiusercontent.com,extended-matching
+DOMAIN-SUFFIX,metaaivm.com,extended-matching
+DOMAIN-SUFFIX,llama.com,extended-matching
+DOMAIN-SUFFIX,llamameta.net,extended-matching
+
+[Ruleset MetaSocial]
+# Meta 社交与 VR
+DOMAIN-SUFFIX,meta.com,extended-matching
+DOMAIN-SUFFIX,atmeta.com,extended-matching
+DOMAIN-SUFFIX,facebook.com,extended-matching
+DOMAIN-SUFFIX,facebook.net,extended-matching
+DOMAIN-SUFFIX,facebookmail.com,extended-matching
+DOMAIN-SUFFIX,fb.com,extended-matching
+DOMAIN-SUFFIX,fb.me,extended-matching
+DOMAIN-SUFFIX,fbcdn.net,extended-matching
+DOMAIN-SUFFIX,fbcdn.com,extended-matching
+DOMAIN-SUFFIX,fbsbx.com,extended-matching
+DOMAIN-SUFFIX,messenger.com,extended-matching
+DOMAIN-SUFFIX,m.me,extended-matching
+DOMAIN-SUFFIX,instagram.com,extended-matching
+DOMAIN-SUFFIX,ig.me,extended-matching
+DOMAIN-SUFFIX,instagr.am,extended-matching
+DOMAIN-SUFFIX,cdninstagram.com,extended-matching
+DOMAIN-SUFFIX,whatsapp.com,extended-matching
+DOMAIN-SUFFIX,whatsapp.net,extended-matching
+DOMAIN-SUFFIX,wa.me,extended-matching
+DOMAIN-SUFFIX,threads.net,extended-matching
+DOMAIN-SUFFIX,threads.com,extended-matching
+DOMAIN-SUFFIX,oculus.com,extended-matching
+DOMAIN-SUFFIX,oculuscdn.com,extended-matching
+DOMAIN-SUFFIX,oculusvr.com,extended-matching
+DOMAIN-SUFFIX,workplace.com,extended-matching
+DOMAIN-SUFFIX,workrooms.com,extended-matching
+DOMAIN-SUFFIX,mapillary.com,extended-matching
+DOMAIN-SUFFIX,msngr.com,extended-matching
+DOMAIN-SUFFIX,metaquest.com,extended-matching
+DOMAIN-SUFFIX,metaquestcdn.com,extended-matching
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Instagram-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/WhatsApp-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Facebook-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/MetaVR-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/MetaCommon-Extra.list,extended-matching
+
+[Ruleset Copilot]
+# Copilot 本地细规则；陈旧的 blackmatrix Copilot 集已删
+DOMAIN-SUFFIX,copilot.microsoft.com,extended-matching
+DOMAIN-SUFFIX,githubcopilot.com,extended-matching
+DOMAIN,copilotprodattachments.blob.core.windows.net,extended-matching
+DOMAIN,production-copilot-host-westus.webpubsub.azure.com,extended-matching
+DOMAIN,services.bingapis.com,extended-matching
+
+[Ruleset GitHub]
+# GitHub 与 npm
+DOMAIN-SUFFIX,github.com,extended-matching
+DOMAIN-SUFFIX,github.io,extended-matching
+DOMAIN-SUFFIX,github.dev,extended-matching
+DOMAIN-SUFFIX,github.blog,extended-matching
+DOMAIN-SUFFIX,githubassets.com,extended-matching
+DOMAIN-SUFFIX,githubusercontent.com,extended-matching
+DOMAIN-SUFFIX,githubnext.com,extended-matching
+DOMAIN-SUFFIX,githubstatus.com,extended-matching
+DOMAIN-SUFFIX,ghcr.io,extended-matching
+DOMAIN-SUFFIX,npmjs.com,extended-matching
+DOMAIN-SUFFIX,npmjs.org,extended-matching
+DOMAIN-SUFFIX,npm.im,extended-matching
+
+[Ruleset MicrosoftCN]
+# 微软中国直连
+DOMAIN-SUFFIX,azure.cn,extended-matching
+DOMAIN-SUFFIX,linkedin.cn,extended-matching
+DOMAIN-SUFFIX,blizzard.cn,extended-matching
+DOMAIN-SUFFIX,battlenet.com.cn,extended-matching
+
+[Ruleset MicrosoftFirst]
+# Microsoft 前段
+DOMAIN-SUFFIX,microsoft.com,extended-matching
+DOMAIN-SUFFIX,microsoftonline.com,extended-matching
+DOMAIN-SUFFIX,microsoftapp.net,extended-matching
+DOMAIN-SUFFIX,microsoft.net,extended-matching
+DOMAIN-SUFFIX,microsoft365.com,extended-matching
+DOMAIN-SUFFIX,microsoftazuread-sso.com,extended-matching
+DOMAIN-SUFFIX,microsoft-falcon.io,extended-matching
+DOMAIN-SUFFIX,sharepoint.com,extended-matching
+DOMAIN-SUFFIX,sharepointonline.com,extended-matching
+DOMAIN-SUFFIX,msftauth.net,extended-matching
+DOMAIN-SUFFIX,msftauthimages.net,extended-matching
+DOMAIN-SUFFIX,msauth.net,extended-matching
+DOMAIN-SUFFIX,msauthimages.net,extended-matching
+DOMAIN-SUFFIX,msftconnecttest.com,extended-matching
+DOMAIN-SUFFIX,msftncsi.com,extended-matching
+DOMAIN-SUFFIX,windows.com,extended-matching
+DOMAIN-SUFFIX,windowsupdate.com,extended-matching
+DOMAIN-SUFFIX,windowsazure.com,extended-matching
+DOMAIN-SUFFIX,azure.com,extended-matching
+DOMAIN-SUFFIX,azure.net,extended-matching
+DOMAIN-SUFFIX,visualstudio.com,extended-matching
+DOMAIN-SUFFIX,vsassets.io,extended-matching
+DOMAIN-SUFFIX,vscode.dev,extended-matching
+DOMAIN-SUFFIX,vscode-cdn.net,extended-matching
+DOMAIN-SUFFIX,vscode-unpkg.net,extended-matching
+DOMAIN-SUFFIX,office.com,extended-matching
+DOMAIN-SUFFIX,office.net,extended-matching
+DOMAIN-SUFFIX,office365.com,extended-matching
+DOMAIN-SUFFIX,officeapps.live.com,extended-matching
+DOMAIN-SUFFIX,live.com,extended-matching
+DOMAIN-SUFFIX,live.net,extended-matching
+DOMAIN-SUFFIX,hotmail.com,extended-matching
+DOMAIN-SUFFIX,outlook.com,extended-matching
+DOMAIN-SUFFIX,outlookmobile.com,extended-matching
+DOMAIN-SUFFIX,onedrive.com,extended-matching
+DOMAIN-SUFFIX,1drv.com,extended-matching
+DOMAIN-SUFFIX,1drv.ms,extended-matching
+DOMAIN-SUFFIX,teams.microsoft.com,extended-matching
+DOMAIN-SUFFIX,teams.live.com,extended-matching
+DOMAIN-SUFFIX,skype.com,extended-matching
+DOMAIN-SUFFIX,skypeassets.com,extended-matching
+DOMAIN-SUFFIX,msn.com,extended-matching
+DOMAIN-SUFFIX,bing.com,extended-matching
+DOMAIN-SUFFIX,bing.net,extended-matching
+DOMAIN-SUFFIX,bingviz.microsoft.net,extended-matching
+DOMAIN-SUFFIX,linkedin.com,extended-matching
+DOMAIN-SUFFIX,licdn.com,extended-matching
+DOMAIN-SUFFIX,xbox.com,extended-matching
+DOMAIN-SUFFIX,xboxlive.com,extended-matching
+DOMAIN-SUFFIX,xboxservices.com,extended-matching
+DOMAIN-SUFFIX,xboxstudios.com,extended-matching
+DOMAIN-SUFFIX,xboxab.com,extended-matching
+DOMAIN-SUFFIX,xboxplayanywhere.com,extended-matching
+DOMAIN-SUFFIX,gamepass.com,extended-matching
+DOMAIN-SUFFIX,xcloud.com,extended-matching
+DOMAIN-SUFFIX,minecraft.net,extended-matching
+DOMAIN-SUFFIX,minecraftservices.com,extended-matching
+DOMAIN-SUFFIX,mojang.com,extended-matching
+DOMAIN-SUFFIX,battle.net,extended-matching
+DOMAIN-SUFFIX,blizzard.com,extended-matching
+DOMAIN-SUFFIX,activision.com,extended-matching
+DOMAIN-SUFFIX,callofduty.com,extended-matching
+DOMAIN-SUFFIX,king.com,extended-matching
+DOMAIN-SUFFIX,bethesda.net,extended-matching
+DOMAIN-SUFFIX,bethesda.com,extended-matching
+DOMAIN-SUFFIX,elderscrollsonline.com,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Xbox/Xbox.list
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Battle/Battle.list
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/OneDrive/OneDrive.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Teams/Teams.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/MicrosoftEdge/MicrosoftEdge.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Bing/Bing.list,extended-matching
+
+[Ruleset OtherAI]
+# 其他海外 AI
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/AI-Worldwide-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/surge/global.list,extended-matching,no-resolve
+RULE-SET,https://raw.githubusercontent.com/SukkaW/Surge/master/Source/non_ip/ai.conf,extended-matching,no-resolve
+
+[Ruleset Media]
+# 流媒体
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Media-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Netflix/Netflix.list,no-resolve
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Disney/Disney.list,no-resolve
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Spotify/Spotify.list,no-resolve
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/GlobalMedia/GlobalMedia.list,no-resolve
+
+[Ruleset SteamCN]
+# Steam 中国区直连
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/SteamCN/SteamCN.list,no-resolve
+
+[Ruleset Games]
+# 游戏平台
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Games-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Nintendo/Nintendo.list,no-resolve
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Steam/Steam.list,no-resolve
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Sony/Sony.list,no-resolve
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Epic/Epic.list,no-resolve
+
+[Ruleset MicrosoftRest]
+# Microsoft 广谱补充
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Microsoft-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Microsoft/Microsoft.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/SukkaW/Surge/master/Source/non_ip/microsoft.conf,extended-matching
+
+[Ruleset GoogleRest]
+# Google 广谱补充
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Google-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Google/Google.list,extended-matching
+
+[Ruleset Telegram]
+# Telegram
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Telegram-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Telegram/Telegram.list,no-resolve
+
+[Ruleset AppleServices]
+# Apple 普通服务
+RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Apple-Extra.list,extended-matching
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Apple/Apple_All_No_Resolve.list
+
+[Ruleset ChinaDirect]
+# 国内保护层
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/WeChat/WeChat.list
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/BiliBili/BiliBili.list
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaMedia/ChinaMedia.list
+DOMAIN-SUFFIX,cn
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaMax/ChinaMax_All.list,no-resolve
