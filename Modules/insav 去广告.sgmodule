@@ -1,0 +1,10 @@
+#!name=Ins.av 去广告
+#!desc=Ins.av 网页去广告模块
+#!category=去广告
+#!author=ddgksf2013
+
+[Script]
+InsAdBlock = type=http-request,pattern=^https:\/\/ins\.av\/,requires-body=0,timeout=60,script-path=https://ddgksf2013.top/scripts/insav.vip.js
+
+[MITM]
+hostname = %APPEND% ins.av
