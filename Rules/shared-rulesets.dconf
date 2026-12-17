@@ -4,6 +4,13 @@
 # 每个分组内部可嵌套远程 RULE-SET（Surge iOS 5.22+），远程集仍各自按默认 24 小时更新。
 # 已删：与 FINAL 同策略的 Proxy.list、2025-06 的 blackmatrix Copilot 集。
 
+[Ruleset WorkGateway]
+# 公司专用分流（原 WorkGateway 模块；always-real-ip 在主配置 [General]）
+DOMAIN,atrust.cqepc.edu.cn
+DOMAIN-KEYWORD,zt.sec.com.cn
+DOMAIN-KEYWORD,iam.sec.com.cn
+DOMAIN-KEYWORD,wis.seee.com.cn
+
 [Ruleset ApplePush]
 # Apple 推送，固定直连
 RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Apple-Push.list,extended-matching
