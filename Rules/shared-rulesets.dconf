@@ -423,6 +423,10 @@ RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/AI-World
 RULE-SET,https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/surge/global.list,extended-matching,no-resolve
 RULE-SET,https://raw.githubusercontent.com/SukkaW/Surge/master/Source/non_ip/ai.conf,extended-matching,no-resolve
 
+[Ruleset TikTok]
+# TikTok 独立一路（香港不可用，不进 Media）；原样嵌套上游，含 capcut/trae.ai/marscode 等字节海外产品
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/TikTok/TikTok.list,extended-matching,no-resolve
+
 [Ruleset Media]
 # 流媒体
 RULE-SET,https://raw.githubusercontent.com/Milk-lpy/surgeios/main/Rules/Media-Extra.list,extended-matching
